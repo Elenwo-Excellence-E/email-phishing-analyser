@@ -1,0 +1,20 @@
+Authentication-Results: mail.kestrel-corp.example; spf=pass
+ smtp.mailfrom=doc-notify.example; dkim=pass header.d=doc-notify.example;
+ dmarc=pass header.from=doc-notify.example
+Received: from mta3.doc-notify.example (203.0.113.77) by
+ mail.kestrel-corp.example with ESMTPS; Wed, 11 Nov 2026 15:02:18 +0100
+Return-Path: <share@doc-notify.example>
+From: Shared Documents <share@doc-notify.example>
+To: Chidi Eze <chidi.eze@kestrel-corp.example>
+Subject: Q4 budget workbook shared with you
+Date: Wed, 11 Nov 2026 15:02:05 +0100
+Message-ID: <m8841@doc-notify.example>
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><p>Hi Chidi,</p>
+<p>A colleague shared a workbook with you.</p>
+<p><a href=3D"https://kestrel-corp.example.doc-review.example/signin?next=3Dq=
+4-budget">https://sharepoint.kestrel-corp.example/q4-budget</a></p>
+<p>The link works for you only.</p></body></html>

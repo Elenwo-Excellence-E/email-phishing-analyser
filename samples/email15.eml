@@ -1,0 +1,39 @@
+Authentication-Results: mail.kestrel-corp.example; spf=pass
+ smtp.mailfrom=swiftfuel.example; dkim=pass header.d=swiftfuel.example;
+ dmarc=pass header.from=swiftfuel.example
+Received: from smtp.swiftfuel.example (198.51.100.61) by
+ mail.kestrel-corp.example with ESMTPS; Mon, 23 Nov 2026 10:10:10 +0100
+Return-Path: <accounts@swiftfuel.example>
+From: Chinedu Okeke - SwiftFuel Accounts <accounts@swiftfuel.example>
+To: Emeka Obi <emeka.obi@kestrel-corp.example>
+Subject: Re: Order confirmation, November fuel supply
+Date: Mon, 23 Nov 2026 10:10:00 +0100
+Message-ID: <i2208@smtp.swiftfuel.example>
+In-Reply-To: <oc441@mail.kestrel-corp.example>
+References: <oc441@mail.kestrel-corp.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============4450192648321723817=="
+
+--===============4450192648321723817==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Dear Emeka,
+
+Please find attached invoice INV-2208 (NGN 4,310,000) for the November delive=
+ry, due in 30 days. Payment goes to our existing account, as on previous invo=
+ices.
+
+Regards,
+Chinedu Okeke
+SwiftFuel Accounts
+
+--===============4450192648321723817==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="INV-2208.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQgcGxhY2Vob2xkZXIsIG5vdCBhIHJlYWwgZG9jdW1lbnQ=
+
+--===============4450192648321723817==--

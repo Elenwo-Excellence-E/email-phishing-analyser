@@ -1,0 +1,23 @@
+Authentication-Results: mail.kestrel-corp.example; spf=pass
+ smtp.mailfrom=secureskills.example; dkim=pass header.d=secureskills.example;
+ dmarc=pass header.from=secureskills.example
+Received: from bulk2.secureskills.example (203.0.113.200) by
+ mail.kestrel-corp.example with ESMTPS; Thu, 19 Nov 2026 06:00:00 +0100
+Return-Path: <bounce-2201@secureskills.example>
+From: Secure Skills Weekly <news@secureskills.example>
+To: emeka.obi@kestrel-corp.example
+Subject: Webinar tomorrow: incident response basics
+Date: Thu, 19 Nov 2026 05:59:30 +0100
+Message-ID: <n2201@bulk2.secureskills.example>
+Precedence: bulk
+List-Unsubscribe: <https://secureskills.example/unsubscribe?t=abc>
+X-Mailer: ListMailer 4.2
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><p>Dear customer,</p>
+<p>Our incident response webinar is tomorrow at 14:00 and seats are limited. =
+Subscribers also get our invoice and ticket templates.</p>
+<p><a href=3D"https://bit.ly/ss-webinar">Register now</a></p>
+<p>Secure Skills Weekly</p></body></html>

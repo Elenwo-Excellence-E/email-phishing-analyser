@@ -1,0 +1,22 @@
+Authentication-Results: mail.kestrel-corp.example; spf=neutral
+ smtp.mailfrom=payslip-portal.example; dkim=none; dmarc=none
+Received: from mx1.payslip-portal.example (203.0.113.140) by
+ mail.kestrel-corp.example with ESMTP; Fri, 13 Nov 2026 07:30:00 +0100
+Return-Path: <payroll@payslip-portal.example>
+From: Payroll Services <payroll@payslip-portal.example>
+To: Chidi Eze <chidi.eze@kestrel-corp.example>
+Subject: Your November payslip is ready
+Date: Fri, 13 Nov 2026 07:29:40 +0100
+Message-ID: <ps1113@payslip-portal.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello,
+
+Your payslip is ready. Open it here: http://203.0.113.55/payslip/view.php
+
+If that does not load, use https://bit.ly/3xAmpl3 or https://xn--certifiedhck=
+er-0kb.example/login
+
+Payroll Services

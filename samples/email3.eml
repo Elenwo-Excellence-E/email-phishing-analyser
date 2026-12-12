@@ -1,0 +1,17 @@
+Received: from mail.freemail.example (192.0.2.88) by mail.kestrel-corp.example with ESMTPS; Wed, 4 Nov 2026 14:41:12 +0100
+Authentication-Results: mail.kestrel-corp.example; spf=pass smtp.mailfrom=freemail.example; dkim=pass header.d=freemail.example; dmarc=pass header.from=freemail.example
+Return-Path: <adaobi.nwosu.shop@freemail.example>
+From: Bright Mart Online Orders <adaobi.nwosu.shop@freemail.example>
+To: support@kestrel-corp.example
+Subject: Damaged parcels: refund claim BM-20931 (documents attached)
+Date: Wed, 4 Nov 2026 14:41:01 +0100
+Message-ID: <5d90b1e2@freemail.example>
+
+Attachment: Claim_BM-20931.docm (82 KB, macro-enabled document)
+
+To whom it may concern,
+
+Several of our customers received damaged parcels delivered by your company last week. Our full claim, with photos and costs, is in the attached document. Please open it and click Enable Content to view the claim form, then reply with your refund decision. If we do not hear from you within 24 hours we will take legal action and post reviews.
+
+Adaobi Nwosu
+Bright Mart Online

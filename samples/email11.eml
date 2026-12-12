@@ -1,0 +1,21 @@
+Authentication-Results: mail.kestrel-corp.example; spf=pass
+ smtp.mailfrom=kestrel-corp.example; dkim=pass header.d=kestrel-corp.example;
+ dmarc=pass header.from=kestrel-corp.example
+Received: from mail.kestrel-corp.example (10.0.0.5) by
+ mail.kestrel-corp.example with ESMTPS; Mon, 16 Nov 2026 10:15:22 +0100
+Return-Path: <servicedesk@kestrel-corp.example>
+From: IT Service Desk <servicedesk@kestrel-corp.example>
+To: Emeka Obi <emeka.obi@kestrel-corp.example>
+Subject: Mailbox storage notice
+Date: Mon, 16 Nov 2026 10:15:10 +0100
+Message-ID: <d77a2@mail.kestrel-corp.example>
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><p>Hello,</p>
+<p>Your mailbox is at 98% of its quota. To avoid delivery problems, please re=
+-validate your mailbox before Friday.</p>
+<p><a href=3D"https://mailbox-update.storage-check.example/verify">Re-validat=
+e mailbox</a></p>
+<p>IT Service Desk</p></body></html>

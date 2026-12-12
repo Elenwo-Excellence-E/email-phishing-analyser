@@ -1,0 +1,22 @@
+Authentication-Results: mail.kestrel-corp.example; spf=pass
+ smtp.mailfrom=hrportal-vendor.example; dkim=pass
+ header.d=hrportal-vendor.example; dmarc=pass
+ header.from=hrportal-vendor.example
+Received: from out4.hrportal-vendor.example (203.0.113.31) by
+ mail.kestrel-corp.example with ESMTPS; Wed, 25 Nov 2026 12:30:00 +0100
+Return-Path: <notifications@hrportal-vendor.example>
+From: Kestrel HR Portal <notifications@hrportal-vendor.example>
+To: Chidi Eze <chidi.eze@kestrel-corp.example>
+Subject: Your leave request #4412 was approved
+Date: Wed, 25 Nov 2026 12:29:50 +0100
+Message-ID: <lv4412@out4.hrportal-vendor.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Chidi,
+
+Your leave request #4412 (22-24 December) was approved. View the details: htt=
+ps://kestrel.hrportal-vendor.example/requests/4412
+
+Kestrel HR Portal

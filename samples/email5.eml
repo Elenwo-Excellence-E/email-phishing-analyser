@@ -1,0 +1,21 @@
+Received: from bulk7.parcel-track-ng.example (203.0.113.130) by mail.kestrel-corp.example with ESMTP; Fri, 6 Nov 2026 03:12:55 +0100
+Authentication-Results: mail.kestrel-corp.example; spf=pass smtp.mailfrom=parcel-track-ng.example; dkim=none; dmarc=none header.from=parcel-track-ng.example
+Return-Path: <bounce-77412@parcel-track-ng.example>
+From: Express Parcel Notice <noreply@parcel-track-ng.example>
+To: info@kestrel-corp.example
+Subject: Your parcel is on hold: pay delivery fee NGN 1,450
+Date: Fri, 6 Nov 2026 03:12:40 +0100
+Precedence: bulk
+X-Mailer: BulkSender 3.1
+
+Dear Customer,
+
+Your parcel could not be delivered because of an unpaid custom and delivery fee of NGN 1,450. Pay now to avoid return to sender.
+
+[Pay now]
+Link text:  https://track.parcel-track-ng.example/pay
+Real target: https://pay-parcelfee.example/card?id=91827
+
+If you do not pay within 48 hours your parcel will be destroyed.
+
+Express Parcel Notice

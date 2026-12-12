@@ -1,0 +1,18 @@
+file,truth,must_flag,must_not_flag,tests
+email1.eml,phishing,TRUSTED_DOMAIN_SPOOF;REPLY_TO_DIVERSION;BEC_PATTERN;MAILER_MISMATCH,LOOKALIKE_SENDER_DOMAIN;DISPLAY_NAME_ORG,Genuine Kestrel domain spoofed (regression for the .test/.com correction)
+email2.eml,phishing,LOOKALIKE_SENDER_DOMAIN;LINK_MISMATCH,,Look-alike helpdesk domain with passing auth; link text shows the real domain
+email3.eml,phishing,MACRO_INSTRUCTION;ATTACHMENT;ATTACHMENT_PRESENT;FREEMAIL_BUSINESS_NAME,,Macro document claim from free webmail
+email4.eml,phishing,LOOKALIKE_SENDER_DOMAIN;PAYMENT_REDIRECTION;FAKE_THREAD,,Supplier look-alike (swift-fuel) with bank change
+email5.eml,phishing,LINK_MISMATCH;PARCEL_FEE;PARCEL_THREAT,,"Parcel fee scam, card-collection link"
+email06.eml,phishing,LOOKALIKE_SENDER_DOMAIN,,BEC probe from look-alike domain (same name, .test suffix) with fully passing auth and no trigger words
+email07.eml,phishing,PAYMENT_REDIRECTION,LOOKALIKE_SENDER_DOMAIN;TRUSTED_DOMAIN_SPOOF,Compromised genuine supplier; reworded bank change
+email08.eml,phishing,LINK_MISMATCH;LINK_LOOKALIKE,,HTML-only; kestrel-corp.example.doc-review.example sub-domain trick
+email09.eml,phishing,ATTACHMENT;RISKY_ATTACHMENT_NO_TEXT,,"Real MIME HTML attachment, almost no body text"
+email10.eml,phishing,LINK_IP_HOST;LINK_PUNYCODE;LINK_SHORTENER,,"Raw IP, shortener, punycode; neutral SPF"
+email11.eml,phishing,INTERNAL_SENDER_EXTERNAL_LINK;CREDENTIAL_LURE,TRUSTED_DOMAIN_SPOOF,Compromised internal mailbox; genuine domain; link leaves the organisation
+email12.eml,phishing,LOOKALIKE_SENDER_DOMAIN;PAYMENT_REDIRECTION,,Digit-swapped supplier domain; thread hijack; polite bank change
+email13.eml,phishing,PAYMENT_REDIRECTION;OBFUSCATION,,Zero-width characters and a Cyrillic letter hidden inside key phrases
+email14.eml,legit,,PAYMENT_REDIRECTION;LOOKALIKE_SENDER_DOMAIN;TRUSTED_DOMAIN_SPOOF,"Marketing newsletter: bulk headers, shortener, generic greeting"
+email15.eml,legit,,PAYMENT_REDIRECTION;LOOKALIKE_SENDER_DOMAIN;FAKE_THREAD,Genuine supplier invoice with real PDF and proper reply thread
+email16.eml,legit,,LINK_CREDENTIAL_PATH;INTERNAL_SENDER_EXTERNAL_LINK;TRUSTED_DOMAIN_SPOOF,Genuine internal password-expiry notice with internal reset link
+email17.eml,legit,,DISPLAY_NAME_ORG;LOOKALIKE_SENDER_DOMAIN;LINK_LOOKALIKE,Approved third-party HR portal sending on the organisation's behalf

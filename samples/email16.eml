@@ -1,0 +1,21 @@
+Authentication-Results: mail.kestrel-corp.example; spf=pass
+ smtp.mailfrom=kestrel-corp.example; dkim=pass header.d=kestrel-corp.example;
+ dmarc=pass header.from=kestrel-corp.example
+Received: from mail.kestrel-corp.example (10.0.0.5) by
+ mail.kestrel-corp.example with ESMTPS; Tue, 24 Nov 2026 08:00:12 +0100
+Return-Path: <servicedesk@kestrel-corp.example>
+From: IT Service Desk <servicedesk@kestrel-corp.example>
+To: Chidi Eze <chidi.eze@kestrel-corp.example>
+Subject: Your password expires in 7 days
+Date: Tue, 24 Nov 2026 08:00:00 +0100
+Message-ID: <pw8820@mail.kestrel-corp.example>
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><p>Hello Chidi,</p>
+<p>Your Kestrel network password expires in 7 days. You can change it any tim=
+e from the company self-service page.</p>
+<p><a href=3D"https://passwordreset.kestrel-corp.example/reset?src=3Dnotice">=
+Change your password</a></p>
+<p>IT Service Desk</p></body></html>

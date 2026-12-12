@@ -1,0 +1,31 @@
+# --- Private data: never commit these ---------------------------------------
+# Scanner results hold sender addresses and subjects from real mailboxes.
+*.jsonl
+# Scanner bookkeeping (it normally lives in your home folder, but just in case).
+*_state.json
+.phishing_scanner_state.json*
+# Your REAL organisation settings. Copy config.example.json to config.local.json.
+config.local.json
+# Put real emails you want to analyse in a folder called private/.
+private/
+*.private.eml
+# Passwords and keys
+.env
+*.key
+*.pem
+
+# --- Generated files ------------------------------------------------------------
+# run_tests.py recreates these on every run.
+samples/edge/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# --- Editors, environments and operating systems --------------------------------
+.venv/
+venv/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

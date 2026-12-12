@@ -1,0 +1,21 @@
+Authentication-Results: mail.kestrel-corp.example; spf=pass
+ smtp.mailfrom=kestrel-corp.test; dkim=pass header.d=kestrel-corp.test;
+ dmarc=pass header.from=kestrel-corp.test
+Received: from smtp.kestrel-corp.test (198.51.100.201) by
+ mail.kestrel-corp.example with ESMTPS; Mon, 9 Nov 2026 09:12:03 +0100
+Return-Path: <ngozi.adebayo@kestrel-corp.test>
+From: Ngozi Adebayo <ngozi.adebayo@kestrel-corp.test>
+To: Emeka Obi <emeka.obi@kestrel-corp.example>
+Subject: Quick favour
+Date: Mon, 09 Nov 2026 09:11:50 +0100
+Message-ID: <q91x7@smtp.kestrel-corp.test>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hi Emeka,
+
+Are you at your desk? I have a small task I would like you to handle for me. =
+Reply here when you see this and I will explain.
+
+Ngozi

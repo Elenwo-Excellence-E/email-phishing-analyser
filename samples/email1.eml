@@ -1,0 +1,17 @@
+Received: from mail-relay.promo-deals.example (203.0.113.45) by mail.kestrel-corp.example with ESMTP; Mon, 2 Nov 2026 08:14:09 +0100
+Authentication-Results: mail.kestrel-corp.example; spf=neutral (sender IP 203.0.113.45 is not listed) smtp.mailfrom=kestrel-corp.example; dkim=none; dmarc=none header.from=kestrel-corp.example
+Return-Path: <ngozi.adebayo@kestrel-corp.example>
+From: Ngozi Adebayo <ngozi.adebayo@kestrel-corp.example>
+Reply-To: Ngozi Adebayo <n.adebayo.ceo@mailbox-secure.example>
+To: Emeka Obi <emeka.obi@kestrel-corp.example>
+Subject: Urgent and confidential: payment needed today
+Date: Mon, 2 Nov 2026 08:13:51 +0100
+Message-ID: <7c1f2a90.4421@mail-relay.promo-deals.example>
+X-Mailer: PHPMailer 5.2.14
+
+Emeka,
+
+I am in meetings with an acquisition partner all day and cannot take calls. I need you to make a transfer of NGN 18,500,000 today to a supplier we are closing a deal with. Please keep this between us until it is done. Reply to confirm and I will send the account details straight away.
+
+Ngozi
+Sent from my iPhone

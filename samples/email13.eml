@@ -1,0 +1,26 @@
+Authentication-Results: mail.kestrel-corp.example; spf=pass
+ smtp.mailfrom=swiftfuel.example; dkim=pass header.d=swiftfuel.example;
+ dmarc=pass header.from=swiftfuel.example
+Received: from smtp.swiftfuel.example (198.51.100.61) by
+ mail.kestrel-corp.example with ESMTPS; Wed, 18 Nov 2026 09:40:00 +0100
+Return-Path: <accounts@swiftfuel.example>
+From: SwiftFuel Accounts <accounts@swiftfuel.example>
+To: Emeka Obi <emeka.obi@kestrel-corp.example>
+Subject: Invoice INV-2209 =?utf-8?q?pa=E2=80=8Byment?= details
+Date: Wed, 18 Nov 2026 09:39:48 +0100
+Message-ID: <w13@smtp.swiftfuel.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Emeka,
+
+Please note our new bank de=E2=80=8Btails are effective imme=E2=80=8Bdiately.=
+ Kindly pay to the new =D0=B0cc=E2=80=8Bount below and delete the old de=E2=
+=80=8Btails.
+
+Bank: Example Bank
+Account: 0123456789
+Amount: NGN 3,980,000
+
+SwiftFuel Accounts

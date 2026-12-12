@@ -1,0 +1,24 @@
+Received: from smtp.kestrel-corp-helpdesk.example (198.51.100.23) by mail.kestrel-corp.example with ESMTPS; Tue, 3 Nov 2026 10:02:44 +0100
+Authentication-Results: mail.kestrel-corp.example; spf=pass smtp.mailfrom=kestrel-corp-helpdesk.example; dkim=pass header.d=kestrel-corp-helpdesk.example; dmarc=pass header.from=kestrel-corp-helpdesk.example
+Return-Path: <support@kestrel-corp-helpdesk.example>
+From: Kestrel IT Support <support@kestrel-corp-helpdesk.example>
+To: Chidi Eze <chidi.eze@kestrel-corp.example>
+Subject: Action required: admin console sign-in from a new device
+Date: Tue, 3 Nov 2026 10:02:30 +0100
+Message-ID: <a81e03c7@kestrel-corp-helpdesk.example>
+
+Hello Chidi,
+
+We detected a sign-in to the Kestrel admin console from a new device.
+
+Location: Bucharest, Romania
+Device:   Unknown Windows PC
+IP:       198.51.100.77
+
+If this was not you, secure your account within 2 hours or admin access will be suspended.
+
+[Review sign-in activity]
+Link text:  https://admin.kestrel-corp.example/security-check
+Real target: https://kestrel-corp-helpdesk.example/login/verify?u=chidi.eze
+
+Kestrel IT Security Team

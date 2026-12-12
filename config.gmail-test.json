@@ -1,0 +1,9 @@
+{
+  "_comment": "For scanning a real Gmail test inbox. Gmail writes its authentication results under the name mx.google.com, so that is the only server we believe. The organisation is still the fictional Kestrel. google.com is approved so Google's own security notices in the test inbox are treated as routine.",
+  "trusted_org_domains": ["kestrel-corp.example"],
+  "org_names": ["kestrel"],
+  "trusted_vendor_domains": { "swiftfuel": "swiftfuel.example" },
+  "approved_third_party_domains": ["google.com"],
+  "trusted_link_domains": [],
+  "receiving_server_ids": ["mx.google.com"]
+}

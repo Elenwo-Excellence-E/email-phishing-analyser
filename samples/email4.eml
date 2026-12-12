@@ -1,0 +1,18 @@
+Received: from smtp.swift-fuel.example (198.51.100.61) by mail.kestrel-corp.example with ESMTPS; Thu, 5 Nov 2026 09:27:03 +0100
+Authentication-Results: mail.kestrel-corp.example; spf=pass smtp.mailfrom=swift-fuel.example; dkim=pass header.d=swift-fuel.example; dmarc=pass header.from=swift-fuel.example
+Return-Path: <accounts@swift-fuel.example>
+From: Chinedu Okeke - SwiftFuel Accounts <accounts@swift-fuel.example>
+To: Emeka Obi <emeka.obi@kestrel-corp.example>
+Subject: RE: Invoice INV-2207, fuel supply for October
+Date: Thu, 5 Nov 2026 09:26:48 +0100
+Message-ID: <c4410d6f@swift-fuel.example>
+
+Attachment: Updated_Bank_Details.pdf (61 KB)
+
+Dear Emeka,
+
+Following our audit, SwiftFuel has moved to a new bank. Please pay invoice INV-2207 (NGN 4,260,000) to the new account in the attached letter and delete the old details from your records. Payment is needed by Friday to avoid a late fee and a hold on your next delivery.
+
+Regards,
+Chinedu Okeke
+SwiftFuel Accounts

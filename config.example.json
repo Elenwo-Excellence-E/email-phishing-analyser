@@ -1,0 +1,21 @@
+{
+  "_comment": "Copy this file to config.json and replace every value with your own. Keys starting with an underscore are ignored.",
+
+  "_trusted_org_domains": "Your genuine domains. Mail claiming to be from these that fails authentication is reported as spoofing.",
+  "trusted_org_domains": ["yourcompany.com"],
+
+  "_org_names": "Names staff and attackers use for your organisation (3+ letters). Used for display-name and look-alike checks. Avoid common words.",
+  "org_names": ["yourcompany"],
+
+  "_trusted_vendor_domains": "Suppliers you pay. Name -> their VERIFIED domain. Look-alikes of these are flagged.",
+  "trusted_vendor_domains": { "acmesupplies": "acmesupplies.com" },
+
+  "_approved_third_party_domains": "Services that send for you from their own domain (HR portal, payroll, ticketing).",
+  "approved_third_party_domains": [],
+
+  "_trusted_link_domains": "Other external domains whose links are normal in internal mail.",
+  "trusted_link_domains": [],
+
+  "_receiving_server_ids": "The name YOUR mail server writes at the start of Authentication-Results (e.g. mx.google.com or mail.yourcompany.com). [] = trust the topmost header.",
+  "receiving_server_ids": []
+}

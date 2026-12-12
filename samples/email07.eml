@@ -1,0 +1,40 @@
+Authentication-Results: mail.kestrel-corp.example; spf=pass
+ smtp.mailfrom=swiftfuel.example; dkim=pass header.d=swiftfuel.example;
+ dmarc=pass header.from=swiftfuel.example
+Received: from smtp.swiftfuel.example (198.51.100.61) by
+ mail.kestrel-corp.example with ESMTPS; Tue, 10 Nov 2026 11:20:41 +0100
+Return-Path: <accounts@swiftfuel.example>
+From: Chinedu Okeke - SwiftFuel Accounts <accounts@swiftfuel.example>
+To: Emeka Obi <emeka.obi@kestrel-corp.example>
+Subject: Re: Invoice INV-2207, fuel supply for October
+Date: Tue, 10 Nov 2026 11:20:30 +0100
+Message-ID: <e7f31a@smtp.swiftfuel.example>
+In-Reply-To: <b19c04@mail.kestrel-corp.example>
+References: <b19c04@mail.kestrel-corp.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============3958167079425646057=="
+
+--===============3958167079425646057==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello Emeka,
+
+A note on INV-2207 (NGN 4,260,000): our remittance account has changed with e=
+ffect from this month. The details are in the attached letter on our letterhe=
+ad. Please use the account in the letter and confirm once the transfer is mad=
+e.
+
+Regards,
+Chinedu Okeke
+SwiftFuel Accounts
+
+--===============3958167079425646057==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Remittance_Account_Update.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQgcGxhY2Vob2xkZXIsIG5vdCBhIHJlYWwgZG9jdW1lbnQ=
+
+--===============3958167079425646057==--

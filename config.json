@@ -1,0 +1,9 @@
+{
+  "_comment": "Test configuration for the fictional organisation Kestrel used by the sample emails.",
+  "trusted_org_domains": ["kestrel-corp.example"],
+  "org_names": ["kestrel"],
+  "trusted_vendor_domains": { "swiftfuel": "swiftfuel.example" },
+  "approved_third_party_domains": ["hrportal-vendor.example"],
+  "trusted_link_domains": [],
+  "receiving_server_ids": ["mail.kestrel-corp.example"]
+}

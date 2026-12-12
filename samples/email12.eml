@@ -1,0 +1,28 @@
+Authentication-Results: mail.kestrel-corp.example; spf=pass
+ smtp.mailfrom=swiftfue1.example; dkim=pass header.d=swiftfue1.example;
+ dmarc=pass header.from=swiftfue1.example
+Received: from smtp.swiftfue1.example (203.0.113.88) by
+ mail.kestrel-corp.example with ESMTPS; Tue, 17 Nov 2026 13:05:09 +0100
+Return-Path: <accounts@swiftfue1.example>
+From: Chinedu Okeke <accounts@swiftfue1.example>
+To: Emeka Obi <emeka.obi@kestrel-corp.example>
+Subject: Re: Invoice INV-2207, fuel supply for October
+Date: Tue, 17 Nov 2026 13:04:55 +0100
+Message-ID: <t17h2@smtp.swiftfue1.example>
+In-Reply-To: <b19c04@mail.kestrel-corp.example>
+References: <b19c04@mail.kestrel-corp.example>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Attachment: Remittance_Update.pdf (58 KB)
+
+Hi Emeka,
+
+Following up on INV-2207. Our finance team has updated where we receive remit=
+tances, and the new instructions are in the attached letter. Let me know once=
+ it has been processed.
+
+Thanks,
+Chinedu
+SwiftFuel
