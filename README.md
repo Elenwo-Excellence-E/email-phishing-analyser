@@ -9,7 +9,7 @@ is not a replacement for a commercial mail filter, and it does not prove an emai
 
 - Standard library only. No `pip install` needed (Python 3.9+).
 - Organisation settings live in a JSON file, so one script protects any company.
-- Tested against 17 hand-built emails, 8 edge cases and a fake IMAP server, then checked on a real Gmail inbox.
+- Tested against 17 hand-built emails, edge cases and a fake IMAP server, checked on a real Gmail inbox, and evaluated on about 17,000 public emails (0.2% of legitimate mail flagged; 35.9% of phishing flagged on content alone, held-out test half).
 
 ## What it checks
 
@@ -159,7 +159,29 @@ Two problems showed up, and they drove the changes to the scoring:
    findings: list software rewrites Reply-To, Return-Path and Message-ID, and 2002-era links used `http`.
    The detector now recognises list mail and caps the total points weak signals can contribute.
 
-Results after these changes (detector v0.2.0, evaluated once on the untouched test half) will be added here.
+## Final evaluation (detector v0.2.0, held-out test half)
+
+While improving the detector I looked only at a fixed "dev" half of each collection. After freezing
+version 0.2.0 (git tag `v0.2.0`) I ran the other half, the "test" half, **once**. Same collections,
+generic checks only (no organisation config), flagged at MEDIUM or higher:
+
+| Measure | Result |
+|---|---|
+| Legitimate mail wrongly flagged | 4 / 2,147 = **0.2%** (95% CI 0.1%-0.5%) |
+| Phishing flagged, content only | 2,320 / 6,466 = **35.9%** (95% CI 34.7%-37.1%) |
+| Phishing flagged HIGH, content only | 255 / 6,466 = 3.9% |
+| Phishing flagged, all rules incl. authentication headers | 4,489 / 6,466 = 69.4% (not like-for-like, see below) |
+
+The practice half gave 0.1% and 37.5%, so there was no sign of the result being tuned to the data.
+Full report: [`docs/evaluation_v0.2.0_test.md`](docs/evaluation_v0.2.0_test.md).
+
+How to read these numbers:
+
+- **Content only is the fair column.** The phishing collection carries SPF/DKIM/DMARC results in 99.6% of messages and the legitimate collection in none, so rules that read those headers can only fire on phishing. The 69.4% figure is therefore inflated.
+- **Part of the "phishing" is ordinary spam.** Phishing Pot also holds casino, dating and health-advert spam. A keyword check on the practice half suggested roughly a third of the missed messages were of that kind, which this tool is not built to catch. Real phishing detection is probably somewhat better than 35.9%, but by how much is unknown.
+- **The legitimate mail is from 2002-2003.** Modern newsletters and receipts are full of tracking links and may trigger more false alarms than 0.2%. Test on your own mailbox before relying on that figure.
+- **Near-duplicate campaigns** appear in both halves, so the result is somewhat easier than genuinely new mail.
+- **A few of the false positives are one mailing-list conversation seen several times** (an MSN group), and one legitimate list message with an `index.html` attachment.
 
 ## Results so far
 
@@ -180,7 +202,7 @@ These emails were written to trigger the detector, so they show it works as desi
 
 ## Limitations
 
-- **Only a baseline has been measured on public datasets** (above). It predates the scoring changes, and the phishing catch rate it shows leaned heavily on authentication headers. Treat the content-only figures from `evaluate.py` as the honest ones.
+- **Measured on public collections only** (see the final evaluation above). Accuracy on modern legitimate mail, and on phishing that arrives with realistic authentication headers, has not been measured. Treat the content-only figures as the honest ones.
 - Score weights are judgement calls, not fitted values. Tune `SEVERITY_POINTS` and the verdict thresholds for your own mail.
 - A differently worded bank-change request can slip past the phrase rules. A genuine supplier changing bank details is also rated HIGH on purpose: verify through a known contact before paying.
 - Look-alike detection only protects names you list. Short or common words in `org_names` cause false positives.
