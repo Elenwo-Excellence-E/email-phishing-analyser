@@ -14,6 +14,10 @@ private/
 *.key
 *.pem
 
+# Third-party mail corpora you download for evaluate.py (not yours to redistribute).
+datasets/
+evaluation_output/
+
 # --- Generated files ------------------------------------------------------------
 # run_tests.py recreates these on every run.
 samples/edge/

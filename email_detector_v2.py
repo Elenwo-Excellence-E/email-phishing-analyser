@@ -84,6 +84,20 @@ DOUBLE_EXTENSION = re.compile(
 SEVERITY_POINTS = {"high": 30, "medium": 15, "low": 5, "info": 0}
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2, "info": 3}
 
+# Weak (LOW) signals are common in ordinary mail and often travel together, so many of them
+# adding up is not strong evidence. Together they can never contribute more than this.
+LOW_POINTS_CAP = 10
+
+# Findings that come from SPF/DKIM/DMARC headers. evaluate.py scores a "content only" view
+# without them, because public mail collections rarely keep those headers.
+AUTH_CODES = {"TRUSTED_DOMAIN_SPOOF", "AUTH_NOT_PASSED", "DKIM_NOT_ALIGNED",
+              "AUTH_HEADER_UNTRUSTED", "NO_AUTH_RESULTS"}
+
+# Headers that mailing-list software adds. List mail legitimately rewrites the Reply-To,
+# Return-Path and Message-ID, so those differences mean nothing there.
+LIST_HEADERS = ("List-Id", "List-Post", "Mailing-List", "X-Mailing-List", "X-BeenThere",
+                "X-Mailman-Version", "X-ML-Name")
+
 # Any one of these puts the email in HIGH RISK regardless of the numeric score.
 CRITICAL_CODES = {
     "TRUSTED_DOMAIN_SPOOF", "LOOKALIKE_SENDER_DOMAIN", "BEC_PATTERN",
@@ -236,7 +250,12 @@ def find_default_config():
 
 
 def configure(explicit_path=None):
-    """Load the explicit config, or a default config.json if one exists. Returns a message."""
+    """Load the explicit config, or a default config.json if one exists. Returns a message.
+    Also loads brands.json, so a mistake in it stops the program with a clear message."""
+    try:
+        load_brands()
+    except FileNotFoundError:
+        print("WARNING: brands.json not found, so brand-impersonation checks are OFF.", file=sys.stderr)
     if explicit_path:
         return "Config loaded: " + load_config(explicit_path)
     found = find_default_config()
@@ -310,12 +329,44 @@ PAYMENT_CHANGE_GROUPS = [
         r"|\bnew\s+(?:remittance|payment)\s+(?:instructions|details|account)\b", re.I)),
 ]
 ACCOUNT_THREAT = phrase_regex([
+    # English, cloud-storage scams
+    "photos and videos will be deleted", "photos and videos will be removed",
+    "your photos will be deleted", "your photos will be removed",
+    "account has been flagged", "your cloud id has been locked", "cloud id has been locked",
+    # German
+    "ihr konto wurde gesperrt", "wir haben ihr konto gesperrt", "ihr konto ist gesperrt",
+    "ihr konto wird gesperrt", "ihr konto wurde eingeschränkt", "konto wurde gesperrt",
+    # Portuguese
+    "sua conta foi suspensa", "sua conta foi bloqueada", "sua conta foi limitada",
+    "sua conta será suspensa", "sua conta será bloqueada", "sua conta será encerrada",
+    # Spanish
+    "su cuenta ha sido suspendida", "su cuenta ha sido bloqueada", "su cuenta ha sido limitada",
+    "su cuenta será suspendida", "su cuenta será bloqueada",
+    # French
+    "votre compte a été suspendu", "votre compte a été bloqué", "votre compte a été limité",
+    "votre compte sera suspendu", "votre compte sera bloqué",
+    # Italian
+    "il tuo account è stato sospeso", "il tuo account è stato bloccato", "il tuo account è stato limitato",
     "account will be suspended", "access will be suspended", "account will be locked",
     "access will be revoked", "account will be disabled", "account has been locked",
     "account has been suspended", "account deactivated", "account terminated",
     "admin access will be suspended", "access will be terminated",
 ])
 CREDENTIAL_LURE = phrase_regex([
+    # English, cloud-storage scams
+    "cloud storage is full", "storage is full", "storage is almost full", "icloud storage is full",
+    # German
+    "bestätigen sie ihre identität", "bestätigen sie ihr konto", "bestätigen sie ihre daten",
+    "verifizieren sie ihr konto", "ihr abonnement läuft ab",
+    # Portuguese
+    "verifique sua conta", "confirme seus dados", "atualize seus dados", "confirme sua identidade",
+    # Spanish
+    "verifique su cuenta", "confirme su identidad", "actualice sus datos", "confirme sus datos",
+    # French
+    "vérifiez votre compte", "confirmez votre identité", "votre abonnement expire",
+    "mettez à jour vos informations",
+    # Italian
+    "verifica il tuo account", "conferma la tua identità", "aggiorna i tuoi dati",
     "secure your account", "verify your account", "verify your identity",
     "confirm your password", "confirm your credentials", "enter your password",
     "enter your pin", "one-time password", "otp", "unusual sign-in",
@@ -329,8 +380,9 @@ MACRO_INSTRUCTIONS = phrase_regex([
     "disable protected view", "click enable editing",
 ])
 LEGAL_PRESSURE = phrase_regex([
-    "legal action", "take legal action", "sue you", "sue us", "lawsuit",
-    "court action", "report you to the authorities", "post reviews",
+    "take legal action", "face legal action", "legal action against you", "legal action against us",
+    "sue you", "sue us", "file a lawsuit", "lawsuit against you", "lawsuit against us",
+    "court action against you", "report you to the authorities", "post reviews",
     "publish negative reviews",
 ])
 PARCEL_FEE = phrase_regex([
@@ -358,13 +410,17 @@ PAYMENT_PATH = re.compile(r"/(?:card|payment|pay|checkout|billing)(?:/|$|\?)", r
 # HTML HELPERS
 # --------------------------------------------------
 
+SENSITIVE_FIELD = re.compile(r"pass|pwd|\bpin\b|card|cvv|cvc|ssn|otp|security.?code", re.I)
+
+
 class LinkExtractor(HTMLParser):
-    """Collects (visible text, href) pairs and any <form action> targets."""
+    """Collects (visible text, href) pairs and every <form>, noting whether it asks for a
+    password, card number or similar sensitive field."""
 
     def __init__(self):
         super().__init__()
         self.links = []
-        self.forms = []
+        self.forms = []          # [{"action": str, "sensitive": bool}]
         self._href = None
         self._text = []
 
@@ -374,7 +430,12 @@ class LinkExtractor(HTMLParser):
             self._href = (attributes.get("href") or "").strip() or None
             self._text = []
         elif tag == "form":
-            self.forms.append((attributes.get("action") or "").strip())
+            self.forms.append({"action": (attributes.get("action") or "").strip(), "sensitive": False})
+        elif tag == "input" and self.forms:
+            kind = (attributes.get("type") or "").lower()
+            name = " ".join(str(attributes.get(k) or "") for k in ("name", "id", "placeholder"))
+            if kind == "password" or SENSITIVE_FIELD.search(name):
+                self.forms[-1]["sensitive"] = True
 
     def handle_data(self, data):
         if self._href is not None:
@@ -711,6 +772,104 @@ class Report:
         return any(f["code"] == code for f in self.findings)
 
 
+BRANDS_FILE = Path(__file__).resolve().with_name("brands.json")
+
+# Words that may follow a brand name in a display name without making it a different thing:
+# "PayPal Security", "DHL Paket", "Bradesco Prime". Anything else after the brand ("Apple Daily",
+# "Binance Airdrop Whitelist User") is a weaker claim.
+BRAND_GENERIC_WORDS = frozenset("""support security team service services alert alerts notification
+notifications billing account accounts verification verify update updates paket pacote pedido prime pay
+pago payments payment customer customers care help helpdesk online official mail noreply no reply centre
+center de da do live wallet brasil brazil br usa inc ltd group""".split())
+
+_BRAND_TABLE = None   # [(words tuple, brand name, [official domains])], longest names first
+
+
+def _brand_words(text):
+    # Drop symbols and emoji first: normalising would turn the trademark sign into the letters "TM"
+    # and glue it to the name ("McAfee\u2122" would read "mcafeetm").
+    text = "".join(ch for ch in text if unicodedata.category(ch)[0] not in "SC")
+    return re.findall(r"[^\W_]+", normalise_text(text).lower())
+
+
+def load_brands(path=None):
+    """Load brands.json. Validates everything first, so a bad file changes nothing."""
+    global _BRAND_TABLE
+    path = Path(path) if path else BRANDS_FILE
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as exc:
+        raise ValueError("%s is not valid JSON (%s)." % (path, exc))
+    if not isinstance(data, dict):
+        raise ValueError("%s must contain a JSON object { ... }" % path)
+    table = []
+    for name, domains in data.items():
+        if name.startswith("_"):
+            continue
+        words = tuple(_brand_words(name))
+        if not words:
+            raise ValueError("%s: brand name '%s' has no letters or digits" % (path, name))
+        if not isinstance(domains, list) or not domains:
+            raise ValueError("%s: brand '%s' needs a non-empty list of domains" % (path, name))
+        cleaned = [_clean_domain(d, "brand '%s'" % name) for d in domains]
+        public = [d for d in cleaned if d in FREEMAIL_DOMAINS]
+        if public:
+            raise ValueError("%s: %s is a public mailbox domain; listing it as official for '%s' "
+                             "would trust every stranger who registers an address there"
+                             % (path, public[0], name))
+        table.append((words, name, cleaned))
+    table.sort(key=lambda row: -len(row[0]))
+    _BRAND_TABLE = table
+    return len(table)
+
+
+def brand_claim(display_name, sender_domain):
+    """(brand, official domains, strong) if the display name begins with a well-known brand
+    while the sender domain is not one of that brand's own domains; otherwise None."""
+    global _BRAND_TABLE
+    if _BRAND_TABLE is None:
+        try:
+            load_brands()
+        except FileNotFoundError:
+            _BRAND_TABLE = []          # no brands.json shipped: the rule stays off (configure() warns)
+        # an invalid brands.json raises ValueError on purpose, so a mistake is never silent
+    words = _brand_words(display_name)
+    if not words:
+        return None
+    for key, name, domains in _BRAND_TABLE:
+        if tuple(words[:len(key)]) == key:
+            if sender_domain and in_domains(sender_domain, domains):
+                return None
+            strong = all(w in BRAND_GENERIC_WORDS for w in words[len(key):])
+            return name, domains, strong
+    return None
+
+
+def is_list_mail(message):
+    """True for mail sent through mailing-list software."""
+    if any(message.get(h) for h in LIST_HEADERS):
+        return True
+    return str(message.get("Precedence", "")).strip().lower() == "list"
+
+
+def score_findings(findings):
+    """Turn a list of findings into (score, verdict, critical codes)."""
+    points = {"high": 0, "medium": 0, "low": 0}
+    for f in findings:
+        if f["severity"] in points:
+            points[f["severity"]] += SEVERITY_POINTS[f["severity"]]
+    score = min(100, points["high"] + points["medium"] + min(points["low"], LOW_POINTS_CAP))
+    # A link that DISPLAYS one of your own domains but leads elsewhere is critical on its own.
+    critical = sorted({f["code"] for f in findings
+                       if f["code"] in CRITICAL_CODES
+                       or (f["code"] == "LINK_MISMATCH" and f["severity"] == "high")})
+    if critical:
+        score = max(score, 60)  # keep the number consistent with the HIGH RISK verdict
+    verdict = ("HIGH RISK" if score >= 60 or critical else "MEDIUM RISK" if score >= 30
+               else "LOW RISK" if score > 0 else "NO INDICATORS")
+    return score, verdict, critical
+
+
 def analyse(path):
     """Analyse an .eml file on disk."""
     with open(path, "rb") as handle:
@@ -767,7 +926,22 @@ def analyse_bytes(raw, source="(memory)"):
 
     # ---- 0. Basic sanity ----------------------------------------------------
     if not from_address:
-        r.add("medium", "MISSING_FROM", "No usable From address was found in this message.")
+        shown = " (display name: '%s')" % from_name_raw if from_name_raw else ""
+        r.add("high", "MISSING_FROM",
+              "The From header has no usable sender address" + shown + ". Genuine mail always "
+              "carries one, so a name with an empty address such as From: \"Facebook\" <> is a "
+              "forgery sign.")
+    if sender_domain and sender_domain.isascii() and not sender_protected \
+            and not re.fullmatch(r"(?:[a-z0-9_-]+\.)+[a-z0-9-]{2,}", sender_domain):
+        r.add("high", "SENDER_DOMAIN_INVALID",
+              "Sender domain '" + sender_domain + "' is not a fully qualified domain name (it has no "
+              "dot, like example.com). Real internet mail always comes from a full domain, so this "
+              "is a forgery sign.")
+    if sender_domain.endswith(".onmicrosoft.com") and not sender_protected:
+        r.add("medium", "SENDER_ONMICROSOFT",
+              "Sender uses a default Microsoft 365 tenant address (" + sender_domain + "). "
+              "Established organisations send from their own domain; these free default addresses "
+              "are commonly used for spam and phishing.")
     if sender_domain and (not sender_domain.isascii() or "xn--" in sender_domain):
         r.add("medium", "SENDER_IDN",
               "Sender domain uses internationalised characters (" + sender_domain
@@ -846,7 +1020,18 @@ def analyse_bytes(raw, source="(memory)"):
                       + "). Verify independently before acting.")
                 break
 
+    if not sender_protected:
+        claim = brand_claim(from_name_raw, sender_domain)   # raw: the matcher cleans symbols itself
+        if claim:
+            brand, official, strong = claim
+            r.add("high" if strong else "medium", "BRAND_IMPERSONATION",
+                  "Display name claims to be '" + brand + "' but the sender domain ("
+                  + (sender_domain or "none") + ") is not one of its domains (for example "
+                  + ", ".join(official[:3]) + ")."
+                  + ("" if strong else " The name continues with other words, so this is a weaker claim."))
+
     # ---- 3. Reply-To, Return-Path, Message-ID ---------------------------------
+    list_mail = is_list_mail(message)
     if reply_address and reply_address.lower() != from_address.lower():
         same_name = bool(from_name and reply_name
                          and normalise_text(from_name_raw).lower() == normalise_text(reply_name).lower())
@@ -857,19 +1042,26 @@ def analyse_bytes(raw, source="(memory)"):
             r.add("high", "REPLY_TO_DIVERSION",
                   detail + ". Replies would leave the organisation domain and go to "
                   + reply_domain + ".")
+        elif list_mail:
+            pass  # mailing-list software sets Reply-To to the list; explained once below
         elif registrable(reply_domain) != registrable(sender_domain):
             r.add("medium", "REPLY_TO_MISMATCH", detail + ".")
         else:
             r.add("low", "REPLY_TO_MISMATCH", detail + " (same domain).")
 
-    if return_domain and sender_domain and registrable(return_domain) != registrable(sender_domain):
-        r.add("low", "RETURN_PATH_MISMATCH",
-              "Return-Path domain " + return_domain + " differs from From domain "
-              + sender_domain + ".")
-    if msgid_domain and sender_domain and registrable(msgid_domain) != registrable(sender_domain):
-        r.add("low", "MESSAGE_ID_MISMATCH",
-              "Message-ID was generated by " + msgid_domain + ", not by the From domain "
-              + sender_domain + ".")
+    if list_mail:
+        r.add("info", "LIST_MAIL",
+              "Mailing-list headers found, so differences in Reply-To, Return-Path and "
+              "Message-ID are normal and were not scored.")
+    else:
+        if return_domain and sender_domain and registrable(return_domain) != registrable(sender_domain):
+            r.add("low", "RETURN_PATH_MISMATCH",
+                  "Return-Path domain " + return_domain + " differs from From domain "
+                  + sender_domain + ".")
+        if msgid_domain and sender_domain and registrable(msgid_domain) != registrable(sender_domain):
+            r.add("low", "MESSAGE_ID_MISMATCH",
+                  "Message-ID was generated by " + msgid_domain + ", not by the From domain "
+                  + sender_domain + ".")
     if sender_domain in FREEMAIL_DOMAINS and re.search(
             r"\b(?:orders?|support|accounts?|billing|security|helpdesk|service|team|admin|"
             r"payments?|online|ltd|limited|mart|store|shop)\b", from_name, re.I):
@@ -893,10 +1085,11 @@ def analyse_bytes(raw, source="(memory)"):
 
     # ---- 5. Subject / thread / mailer consistency ------------------------------
     if re.match(r"\s*re\s*:", subject, re.I) \
-            and not message.get("In-Reply-To") and not message.get("References"):
+            and not message.get("In-Reply-To") and not message.get("References") \
+            and not message.get("Thread-Index"):   # Outlook/Exchange thread this way instead
         r.add("medium", "FAKE_THREAD",
-              "Subject starts with RE: but the message has no In-Reply-To or References "
-              "header, so it is not part of a real conversation thread.")
+              "Subject starts with RE: but the message has no In-Reply-To, References or "
+              "Thread-Index header, so it is not part of a real conversation thread.")
     mailer = str(message.get("X-Mailer", "")).strip()
     if mailer and re.search(r"sent from my (?:iphone|ipad)", body, re.I) \
             and not re.search(r"iphone|ipad|apple", mailer, re.I):
@@ -971,6 +1164,9 @@ def analyse_bytes(raw, source="(memory)"):
               + quoted(matched_phrases(GENERIC_GREETING, text)) + ".")
 
     # ---- 7. Links -----------------------------------------------------------------
+    # A link to a login or reset page is routine in legitimate mail (newsletters, receipts,
+    # account notices). It only means something when the email also demands account action.
+    cred_severity = "medium" if (lure or ACCOUNT_THREAT.search(text)) else "low"
     found = {}  # code -> (severity, [examples])
 
     def note(code, severity, example):
@@ -994,7 +1190,7 @@ def analyse_bytes(raw, source="(memory)"):
         path = parsed.path or ""
         own_host = in_domains(target_host, safe_link_domains)
         if CREDENTIAL_PATH.search(path) and not own_host:
-            note("LINK_CREDENTIAL_PATH", "medium", target_host + path)
+            note("LINK_CREDENTIAL_PATH", cred_severity, target_host + path)
         if PAYMENT_PATH.search(path) and not own_host:
             note("LINK_PAYMENT_PATH", "medium", target_host + path)
         if is_ip_host(target_host):
@@ -1027,9 +1223,15 @@ def analyse_bytes(raw, source="(memory)"):
     }
     for code, (severity, examples) in found.items():
         r.add(severity, code, labels[code] + "; ".join(examples[:3]))
-    if any(forms):
-        r.add("medium", "HTML_FORM", "Email body contains an HTML form that submits data to: "
-              + "; ".join(f for f in forms if f)[:200])
+    shown = [f for f in forms if f["action"]]
+    if shown:
+        targets = "; ".join(f["action"] for f in shown)[:200]
+        if any(f["sensitive"] for f in shown):
+            r.add("medium", "HTML_FORM", "Email body contains an HTML form that asks for a password, "
+                  "card number or similar sensitive field and submits it to: " + targets)
+        else:
+            r.add("low", "HTML_FORM", "Email body contains an HTML form (no password or card field) "
+                  "that submits data to: " + targets)
 
     if sender_trusted and external_hosts:
         risky = lure or "LINK_CREDENTIAL_PATH" in found or "LINK_PAYMENT_PATH" in found
@@ -1080,15 +1282,9 @@ def analyse_bytes(raw, source="(memory)"):
 
     # ---- Scoring ------------------------------------------------------------------------
     r.findings.sort(key=lambda f: SEVERITY_ORDER[f["severity"]])  # stable sort
-    score = min(100, sum(SEVERITY_POINTS[f["severity"]] for f in r.findings))
-    # A link that DISPLAYS one of your own domains but leads elsewhere is critical on its own.
-    critical = sorted({f["code"] for f in r.findings
-                       if f["code"] in CRITICAL_CODES
-                       or (f["code"] == "LINK_MISMATCH" and f["severity"] == "high")})
-    if critical:
-        score = max(score, 60)  # keep the number consistent with the HIGH RISK verdict
-    verdict = ("HIGH RISK" if score >= 60 or critical else "MEDIUM RISK" if score >= 30
-               else "LOW RISK" if score > 0 else "NO INDICATORS")
+    score, verdict, critical = score_findings(r.findings)
+    c_score, c_verdict, c_critical = score_findings(
+        [f for f in r.findings if f["code"] not in AUTH_CODES])
     headline = next((f["message"] for f in r.findings if f["severity"] == "high"), None)
 
     return {
@@ -1103,6 +1299,8 @@ def analyse_bytes(raw, source="(memory)"):
         "origin": {"host": origin_host, "ip": origin_ip},
         "x_mailer": mailer, "precedence": str(message.get("Precedence", "")).strip(),
         "score": score, "verdict": verdict, "critical": critical, "primary_finding": headline,
+        # the same message scored WITHOUT the SPF/DKIM/DMARC-based rules (used by evaluate.py)
+        "content_only": {"score": c_score, "verdict": c_verdict, "critical": c_critical},
         "findings": r.findings,
     }
 

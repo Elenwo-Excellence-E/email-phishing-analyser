@@ -15,10 +15,10 @@ is not a replacement for a commercial mail filter, and it does not prove an emai
 
 | Area | Examples |
 |---|---|
-| Sender identity | Forged use of your genuine domain, look-alike domains (`swift-fuel` vs `swiftfuel`, `kestrel-corp.test`), display names that claim your organisation or a supplier, free-webmail senders with business names |
+| Sender identity | Forged use of your genuine domain, look-alike domains (`swift-fuel` vs `swiftfuel`, `kestrel-corp.test`), display names that claim your organisation or a supplier, free-webmail senders with business names, a blank or invalid sender address (`From: "Facebook" <>`, a domain with no dot), default `*.onmicrosoft.com` sender addresses, display names that claim a well-known brand (PayPal, Microsoft, DHL, Correios...) from a domain that is not theirs |
 | Authentication | SPF / DKIM / DMARC results, only from your own mail server's header (a sender can forge the header, so other servers' results are ignored) |
 | Routing | Reply-To diverted outside your domain, Return-Path and Message-ID mismatches, unexpected first hop |
-| Language | Urgency, secrecy, payment requests, bank-detail changes, account threats, macro instructions, parcel-fee scams, legal pressure (each finding names the phrase that triggered it) |
+| Language | Urgency, secrecy, payment requests, bank-detail changes, account threats (English, German, Portuguese, Spanish, French, Italian), cloud-storage scams, macro instructions, parcel-fee scams, legal threats (each finding names the phrase that triggered it) |
 | Hidden text | Zero-width characters and look-alike Cyrillic/Greek letters used to slip past keyword filters |
 | Links | Shown address differs from the real destination, raw IPs, URL shorteners, punycode, `user@` tricks, credential and card-collection paths, HTML forms |
 | Attachments | Macro files, executables, double extensions, archives, HTML attachments, risky files with almost no message text |
@@ -37,6 +37,28 @@ py test_scanner.py
 ```
 
 On Linux or macOS use `python3` instead of `py`.
+
+## How scoring works
+
+Each finding is worth **30** (high), **15** (medium) or **5** (low) points. Weak (low) findings are
+capped at **10 points in total**, because they are common in ordinary mail and tend to appear
+together; many weak signals alone never add up to a warning. Verdicts: **MEDIUM** from 30 points,
+**HIGH** from 60 points or when a critical finding is present (for example spoofing of your own
+domain, a look-alike sender, a CEO-fraud pattern, or a link that shows your domain but goes elsewhere).
+Mailing-list mail (List-Id and similar headers) is not penalised for the Reply-To, Return-Path and
+Message-ID differences that list software causes, and Outlook-style threading (Thread-Index) counts
+as a real conversation.
+
+## Brand table
+
+`brands.json` lists well-known brands and the domains they genuinely send mail from. An email whose
+display name starts with a listed brand ("PayPal Security", "Mercado Pago") but whose sender domain is
+not on that brand's list is flagged: **high** when the name is just the brand plus a generic word
+(security, support, team...), **medium** when other words follow. Consumer mailbox domains such as
+`gmail.com`, `outlook.com` and `icloud.com` are deliberately *not* official for any brand, because anyone
+can register an address there. The table is a starting point: if a real brand sends from a domain that is
+missing, add it. The loader refuses a table with a syntax error, an invalid domain or a public mailbox
+domain, and says so instead of quietly switching the rule off.
 
 ## Configure it for your organisation
 
@@ -77,6 +99,68 @@ Scanning other people's mail needs the organisation's approval.
 
 `load_samples.py` uploads the sample emails into a **test** mailbox folder so you can try the scanner. It refuses to write to INBOX.
 
+## Measure accuracy on real mail
+
+`evaluate.py` runs the detector over labelled folders of email and reports the false-positive rate,
+the catch rate, precision, 95% confidence intervals, which rules cause false positives, and which
+phishing mail slipped through. It reads single-message files (`.eml`, or extension-less files as in
+the SpamAssassin corpus) and mbox files, searches subfolders, and never changes anything.
+
+```powershell
+py evaluate.py --legit datasets\spamassassin\easy_ham_2 datasets\spamassassin\hard_ham --phish datasets\phishing_pot\email
+```
+
+Every result is shown two ways. **All rules** uses everything. **Content only** switches off the rules
+that read SPF/DKIM/DMARC headers, because public collections rarely keep those headers on legitimate mail
+but do on phishing mail, which makes "All rules" an unfair comparison. Trust the Content-only column.
+
+To avoid fooling yourself, split each collection into two fixed halves with `--split`. Improve the
+detector while looking only at `dev`, then run `test` once at the end for the number you report:
+
+```powershell
+py evaluate.py --legit ... --phish ... --split dev
+py evaluate.py --legit ... --phish ... --split test
+```
+
+Output goes to `evaluation_output/`: `evaluation_report.md` (paste-ready) and `evaluation_results.csv`
+(one row per message; sender and subject are left out unless you add `--include-subjects`).
+Useful options: `--limit 1000` (random sample per class), `--threshold "HIGH RISK"`, `--config FILE`.
+
+Where to get mail (download it yourself into `datasets/`, which is git-ignored; do not redistribute it):
+
+| Use | Source | Notes |
+|---|---|---|
+| Legitimate | SpamAssassin public corpus, `spamassassin.apache.org/old/publiccorpus/` (`easy_ham`, `easy_ham_2`, `hard_ham`) | 2002-2003 mail. `hard_ham` is legitimate mail that resembles spam. Never use its spam files as phishing |
+| Phishing | Phishing Pot, `github.com/rf-peixoto/phishing_pot` | Real phishing as `.eml`, updated regularly. Read its licence. Some entries may be bulk spam |
+| Phishing (older) | Nazario phishing corpus (mbox files, one per year) | Hand-screened. Check the author's site for the current download |
+| Legitimate (modern) | Your own mail, e.g. a Google Takeout mbox, kept in `private/` | Best test for false positives on receipts and notifications. Publish only the summary numbers |
+
+Without `--config` only the generic checks are measured, because spoofing, look-alike and
+display-name checks need your own domains. Public corpora also usually have authentication headers
+removed, so SPF/DKIM/DMARC rules are mostly idle there. The report says so.
+
+## Baseline evaluation (first run, before the fixes below)
+
+Run on 4,150 legitimate emails (SpamAssassin easy_ham, easy_ham_2, hard_ham) and 12,860 phishing emails
+(Phishing Pot), generic checks only, flagged at MEDIUM or higher:
+
+| Measure | Result |
+|---|---|
+| Legitimate mail wrongly flagged | 519 / 4,150 = 12.5% |
+| Phishing mail flagged | 8,632 / 12,860 = 67.1% |
+| Flagged HIGH: legitimate / phishing | 0.1% / 6.5% |
+
+Two problems showed up, and they drove the changes to the scoring:
+
+1. **The comparison was unfair.** 99.7% of the phishing emails carried authentication headers and none of
+   the legitimate ones did, so rules that read those headers fired on 79% of phishing and 0% of legitimate
+   mail. The evaluation now reports a **Content only** view as well.
+2. **Mailing-list mail caused most false alarms.** Over a third of the false positives had the same four
+   findings: list software rewrites Reply-To, Return-Path and Message-ID, and 2002-era links used `http`.
+   The detector now recognises list mail and caps the total points weak signals can contribute.
+
+Results after these changes are not published here yet.
+
 ## Results so far
 
 **Hand-built test set (17 emails):** every phishing sample scores MEDIUM or higher, every legitimate sample scores LOW or clean. The set includes harder cases: a compromised genuine supplier, a compromised internal mailbox, hidden-character text, and legitimate emails built to look suspicious (a newsletter, a real invoice, an internal password notice, an approved HR portal).
@@ -96,7 +180,7 @@ These emails were written to trigger the detector, so they show it works as desi
 
 ## Limitations
 
-- **Not yet measured on public datasets.** The false-positive and miss rates on real-world mail are unknown. Evaluation against public phishing and legitimate-mail corpora is the next step.
+- **Only a baseline has been measured on public datasets** (above). It predates the scoring changes, and the phishing catch rate it shows leaned heavily on authentication headers. Treat the content-only figures from `evaluate.py` as the honest ones.
 - Score weights are judgement calls, not fitted values. Tune `SEVERITY_POINTS` and the verdict thresholds for your own mail.
 - A differently worded bank-change request can slip past the phrase rules. A genuine supplier changing bank details is also rated HIGH on purpose: verify through a known contact before paying.
 - Look-alike detection only protects names you list. Short or common words in `org_names` cause false positives.
@@ -108,14 +192,17 @@ These emails were written to trigger the detector, so they show it works as desi
 ```
 email_detector_v2.py    the analyser (also importable: analyse(), analyse_bytes())
 mailbox_scanner.py      read-only IMAP scanner
+evaluate.py             measures false-positive and catch rates on labelled mail folders
 load_samples.py         uploads sample emails to a TEST mailbox
 config.example.json     blank configuration template (copy to config.local.json)
 config.json             configuration for the fictional sample organisation
 config.gmail-test.json  example config for scanning a Gmail test inbox
+brands.json             well-known brands and the domains they really send from (edit to extend)
 LICENSE                 MIT licence
 .gitignore              keeps scan results, state files and real configs out of git
 run_tests.py            sample, edge-case, explanation and config tests
 test_scanner.py         scanner tests using a fake IMAP server
+test_evaluate.py        evaluation-script tests (mbox handling, statistics, sampling)
 samples/                17 sample emails and expected.csv (the answer key)
 ```
 
