@@ -17,6 +17,8 @@ The script never opens attachments, runs macros or visits URLs.
 Indicators are evidence for a human reviewer, not proof of phishing.
 """
 
+__version__ = "0.2.0"
+
 import argparse
 import ipaddress
 import json
@@ -125,6 +127,11 @@ CONFUSABLES = {
     "\u03bf": "o", "\u039f": "O", "\u0391": "A", "\u0392": "B", "\u0395": "E",
     "\u0399": "I", "\u039a": "K", "\u039c": "M", "\u039d": "N", "\u03a1": "P",
     "\u03a4": "T", "\u03a7": "X", "\u03a5": "Y", "\u0396": "Z",
+    # Latin small capitals, used to disguise names such as "McAfee"
+    "\u1d00": "a", "\u0299": "b", "\u1d04": "c", "\u1d05": "d", "\u1d07": "e", "\ua730": "f",
+    "\u0262": "g", "\u029c": "h", "\u026a": "i", "\u1d0a": "j", "\u1d0b": "k", "\u029f": "l",
+    "\u1d0d": "m", "\u0274": "n", "\u1d0f": "o", "\u1d18": "p", "\u0280": "r", "\ua731": "s",
+    "\u1d1b": "t", "\u1d1c": "u", "\u1d20": "v", "\u1d21": "w", "\u028f": "y", "\u1d22": "z",
 }
 CONFUSABLE_TABLE = str.maketrans(CONFUSABLES)
 

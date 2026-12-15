@@ -159,7 +159,7 @@ Two problems showed up, and they drove the changes to the scoring:
    findings: list software rewrites Reply-To, Return-Path and Message-ID, and 2002-era links used `http`.
    The detector now recognises list mail and caps the total points weak signals can contribute.
 
-Results after these changes are not published here yet.
+Results after these changes (detector v0.2.0, evaluated once on the untouched test half) will be added here.
 
 ## Results so far
 

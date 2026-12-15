@@ -261,6 +261,7 @@ BRAND_CASES = [
     ('"Mercado Pago" <x@mercadopago692311735.example>', "high"),
     ('"McAfee\u2122" <x@cyber-secure.it.com>', "high"),
     ('"Facebook" <>', "high"),
+    ('"\u1d0d\u1d04\u1d00\ua730\u1d07\u1d07 Alert" <x@alerts-center.example>', "high"),   # small-capital letters
     ('"Amazon \u23f3" <x@newsletter.example>', "high"),           # emoji after the name
     ('"PayPal\u00ae Service" <x@payments.example>', "high"),       # registered-trademark sign
     ('"Ann Smith" <ann@company.example>', None),

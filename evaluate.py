@@ -261,6 +261,9 @@ def build_report(args, legit, phish, skipped_legit, skipped_phish, config_note, 
     add("")
     add("Detector settings: " + config_note)
     add("")
+    add("Detector version: %s (brands.json: %d brands)" % (
+        detector.__version__, len(detector._BRAND_TABLE or [])))
+    add("")
     add("Messages used: " + {"all": "every message found.",
                               "dev": "the **dev** half (about 50%, chosen by a fixed hash of each file name). "
                                      "Use it while improving the detector.",
