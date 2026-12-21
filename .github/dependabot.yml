@@ -1,0 +1,9 @@
+# Keeps the GitHub Actions used by the workflow up to date. GitHub retires old action
+# versions from time to time (Node 20 actions stopped running in September 2026), so a
+# monthly pull request here prevents the tests from silently breaking.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

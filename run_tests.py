@@ -382,6 +382,12 @@ FOLDER = "samples"
 
 def main(folder="samples"):
     global FOLDER
+    # Some tests print names containing unusual characters; a Windows console must not crash on them.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="backslashreplace")
+        except (AttributeError, ValueError):
+            pass
     FOLDER = folder
     use_kestrel_config()
     folder = Path(folder)

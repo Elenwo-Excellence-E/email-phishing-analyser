@@ -1,0 +1,9 @@
+# Keep line endings stable so the tests behave the same on Windows and Linux.
+* text=auto
+*.py   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.csv  text eol=lf
+*.yml  text eol=lf
+# Sample emails are test data: never rewrite their line endings.
+*.eml  -text

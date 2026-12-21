@@ -7,7 +7,7 @@ with a 0-100 risk score and a plain-English reason for every finding. It can ana
 It is built for **triage**: helping a person decide which emails deserve a closer look. It
 is not a replacement for a commercial mail filter, and it does not prove an email is safe.
 
-- Standard library only. No `pip install` needed (Python 3.9+).
+- Standard library only. No `pip install` needed. Needs Python 3.11 or newer.
 - Organisation settings live in a JSON file, so one script protects any company.
 - Tested against 17 hand-built emails, edge cases and a fake IMAP server, checked on a real Gmail inbox, and evaluated on about 17,000 public emails (0.2% of legitimate mail flagged; 35.9% of phishing flagged on content alone, held-out test half).
 
@@ -48,6 +48,13 @@ domain, a look-alike sender, a CEO-fraud pattern, or a link that shows your doma
 Mailing-list mail (List-Id and similar headers) is not penalised for the Reply-To, Return-Path and
 Message-ID differences that list software causes, and Outlook-style threading (Thread-Index) counts
 as a real conversation.
+
+## Automated tests
+
+Every push and pull request runs all three test suites on Windows and Linux with Python 3.11, 3.12,
+3.13 and 3.14 (`.github/workflows/tests.yml`). The tests use no network and no real mailbox. Dependabot
+(`.github/dependabot.yml`) proposes a monthly update of the GitHub Actions the workflow uses, because
+GitHub retires old action versions from time to time.
 
 ## Brand table
 
