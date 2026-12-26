@@ -1,4 +1,5 @@
 # Email Phishing Indicator Analyser
+![tests](https://github.com/Elenwo-Excellence-E/email-phishing-analyser/actions/workflows/tests.yml/badge.svg)
 
 A rule-based Python tool that reads an email and reports the signs of phishing it finds,
 with a 0-100 risk score and a plain-English reason for every finding. It can analyse single
